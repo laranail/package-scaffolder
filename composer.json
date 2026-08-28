@@ -33,13 +33,23 @@
         "phpstan/phpstan": "^2.0",
         "larastan/larastan": "^3.0",
         "laravel/pint": "^1.18",
-        "rector/rector": "^2.0",
+        "rector/rector": "^2.5.8",
         "roave/security-advisories": "dev-latest"
     },
     "repositories": [
         {
             "type": "vcs",
             "url": "https://github.com/laranail/package-tools.git"
+        },
+        {
+            "type": "composer",
+            "url": "https://repo.packagist.org",
+            "exclude": [
+                "laranail/*"
+            ]
+        },
+        {
+            "packagist.org": false
         }
     ],
     "autoload": {
