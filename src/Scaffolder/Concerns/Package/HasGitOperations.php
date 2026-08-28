@@ -32,7 +32,7 @@ trait HasGitOperations
     /**
      * Commit changes
      *
-     * @param  string  $message  Commit message
+     * @param string $message Commit message
      */
     public function gitCommit(string $message): static
     {
@@ -47,8 +47,8 @@ trait HasGitOperations
     /**
      * Push changes to remote
      *
-     * @param  string  $remote  Remote name
-     * @param  string  $branch  Branch name
+     * @param string $remote Remote name
+     * @param string $branch Branch name
      */
     public function gitPush(string $remote = 'origin', string $branch = 'main'): static
     {
@@ -63,7 +63,7 @@ trait HasGitOperations
     /**
      * Create and push Git tag
      *
-     * @param  string  $version  Tag version
+     * @param string $version Tag version
      */
     public function gitTag(string $version): static
     {
@@ -98,7 +98,7 @@ trait HasGitOperations
         echo "  Branch: {$status['branch']}\n";
         echo "  Ahead: {$status['ahead']} commits\n";
         echo "  Behind: {$status['behind']} commits\n";
-        echo '  Clean: '.($status['dirty'] ? 'No' : 'Yes')."\n";
+        echo '  Clean: ' . ($status['dirty'] ? 'No' : 'Yes') . "\n";
 
         return $this;
     }
@@ -118,7 +118,7 @@ trait HasGitOperations
     /**
      * Get package base path
      *
-     * @param  string  $path  Optional path to append
+     * @param string $path Optional path to append
      */
     abstract protected function packageBasePath(string $path = ''): string;
 }

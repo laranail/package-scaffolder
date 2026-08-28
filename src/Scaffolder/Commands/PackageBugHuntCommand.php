@@ -23,7 +23,7 @@ class PackageBugHuntCommand extends Command
     protected $description = 'Hunt for bugs, hardcoded values, and code issues';
 
     public function __construct(
-        protected BugHunterService $bugHunter
+        protected BugHunterService $bugHunter,
     ) {
         parent::__construct();
     }
@@ -80,7 +80,7 @@ class PackageBugHuntCommand extends Command
             if (empty($issues)) {
                 $this->line("<fg=green>✓ {$categoryName}: No issues</>");
             } else {
-                $this->line("<fg=red>✗ {$categoryName}: ".count($issues).' issues</>');
+                $this->line("<fg=red>✗ {$categoryName}: " . count($issues) . ' issues</>');
                 foreach ($issues as $issue) {
                     $this->line("  • {$issue}");
                 }
@@ -103,9 +103,9 @@ class PackageBugHuntCommand extends Command
     protected function getStatusColor(string $status): string
     {
         return match ($status) {
-            'clean' => 'green',
+            'clean'        => 'green',
             'issues_found' => 'red',
-            default => 'yellow',
+            default        => 'yellow',
         };
     }
 }

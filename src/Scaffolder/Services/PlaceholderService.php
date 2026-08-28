@@ -27,7 +27,7 @@ class PlaceholderService
     public function replace(string $content): string
     {
         foreach ($this->placeholders as $key => $value) {
-            $content = Str::replace('{{'.$key.'}}', (string) $value, $content);
+            $content = Str::replace('{{' . $key . '}}', (string) $value, $content);
         }
 
         return $content;

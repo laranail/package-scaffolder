@@ -1,18 +1,32 @@
 /vendor/
 /node_modules/
+
+# Editors / OS
 /.idea/
 /.vscode/
-/.DS_Store
+.DS_Store
+Thumbs.db
+
+# Composer / npm lockfiles (libraries don't commit these)
 /composer.lock
 /package-lock.json
 /yarn.lock
 /pnpm-lock.yaml
-*.log
-.phpunit.result.cache
+
+# Build outputs
 /public/hot
 /public/assets/build
 /public/assets/.vite
+
+# Tool caches
+.phpunit.result.cache
+.php-cs-fixer.cache
+.phpstan-cache/
+.psalm_cache/
+coverage/
+*.log
+
+# Environment files
 .env
 .env.backup
 .env.production
-

@@ -16,46 +16,48 @@ class BugHunterService
     public function __construct(
         protected NamespaceAnalyzer $namespaceAnalyzer,
         protected MethodSignatureAnalyzer $methodSignatureAnalyzer,
-        protected CodeQualityAnalyzer $codeQualityAnalyzer
+        protected CodeQualityAnalyzer $codeQualityAnalyzer,
     ) {}
 
     /**
      * Scan package for all types of issues
      *
-     * @param  string  $packagePath  Path to package root
+     * @param string $packagePath Path to package root
+     *
      * @return array<string, mixed> Scan results
      */
     public function scanPackage(string $packagePath): array
     {
         if (! File::isDirectory($packagePath)) {
             return [
-                'status' => 'error',
+                'status'  => 'error',
                 'message' => 'Package path does not exist',
             ];
         }
 
         $results = [
-            'namespace_issues' => $this->detectNamespaceIssues($packagePath),
+            'namespace_issues'        => $this->detectNamespaceIssues($packagePath),
             'method_signature_issues' => $this->detectMethodSignatureInconsistencies($packagePath),
-            'code_quality_issues' => $this->detectCodeQualityIssues($packagePath),
-            'hardcoded_values' => $this->detectHardcodedValues($packagePath),
-            'security_issues' => $this->detectSecurityVulnerabilities($packagePath),
+            'code_quality_issues'     => $this->detectCodeQualityIssues($packagePath),
+            'hardcoded_values'        => $this->detectHardcodedValues($packagePath),
+            'security_issues'         => $this->detectSecurityVulnerabilities($packagePath),
         ];
 
         $totalIssues = array_sum(array_map('count', $results));
 
         return [
-            'status' => $totalIssues === 0 ? 'clean' : 'issues_found',
+            'status'       => $totalIssues === 0 ? 'clean' : 'issues_found',
             'total_issues' => $totalIssues,
-            'results' => $results,
-            'scanned_at' => now()->toDateTimeString(),
+            'results'      => $results,
+            'scanned_at'   => now()->toDateTimeString(),
         ];
     }
 
     /**
      * Detect namespace issues
      *
-     * @param  string  $packagePath  Package path
+     * @param string $packagePath Package path
+     *
      * @return array<string>
      */
     public function detectNamespaceIssues(string $packagePath): array
@@ -66,7 +68,8 @@ class BugHunterService
     /**
      * Detect method signature inconsistencies
      *
-     * @param  string  $packagePath  Package path
+     * @param string $packagePath Package path
+     *
      * @return array<string>
      */
     public function detectMethodSignatureInconsistencies(string $packagePath): array
@@ -75,26 +78,16 @@ class BugHunterService
     }
 
     /**
-     * Detect code quality issues
-     *
-     * @param  string  $packagePath  Package path
-     * @return array<string>
-     */
-    protected function detectCodeQualityIssues(string $packagePath): array
-    {
-        return $this->codeQualityAnalyzer->analyzeComplexity($packagePath);
-    }
-
-    /**
      * Detect hardcoded values (project-specific strings)
      *
-     * @param  string  $packagePath  Package path
+     * @param string $packagePath Package path
+     *
      * @return array<string>
      */
     public function detectHardcodedValues(string $packagePath): array
     {
         $issues = [];
-        $srcPath = $packagePath.'/src';
+        $srcPath = $packagePath . '/src';
 
         if (! File::isDirectory($srcPath)) {
             return $issues;
@@ -105,16 +98,16 @@ class BugHunterService
         // Patterns for common hardcoded values
         $patterns = [
             '/[\'"]Simtabi\\\\Tusente\\\\/' => 'Hardcoded "Tusente" namespace',
-            '/[\'"]tusente-/' => 'Hardcoded "tusente-" prefix',
-            '/[\'"]modules\//' => 'Hardcoded "modules/" path',
-            '/[\'"]packages\//' => 'Hardcoded "packages/" path',
-            '/[\'"]App\\\\/' => 'Hardcoded "App" namespace (except in comments)',
+            '/[\'"]tusente-/'               => 'Hardcoded "tusente-" prefix',
+            '/[\'"]modules\//'              => 'Hardcoded "modules/" path',
+            '/[\'"]packages\//'             => 'Hardcoded "packages/" path',
+            '/[\'"]App\\\\/'                => 'Hardcoded "App" namespace (except in comments)',
         ];
 
         foreach ($files as $file) {
             if ($file->getExtension() === 'php') {
                 $content = File::get($file->getPathname());
-                $relativePath = str_replace($packagePath.'/', '', $file->getPathname());
+                $relativePath = str_replace($packagePath . '/', '', $file->getPathname());
 
                 foreach ($patterns as $pattern => $description) {
                     if (preg_match($pattern, $content, $matches)) {
@@ -139,13 +132,14 @@ class BugHunterService
     /**
      * Detect security vulnerabilities
      *
-     * @param  string  $packagePath  Package path
+     * @param string $packagePath Package path
+     *
      * @return array<string>
      */
     public function detectSecurityVulnerabilities(string $packagePath): array
     {
         $issues = [];
-        $srcPath = $packagePath.'/src';
+        $srcPath = $packagePath . '/src';
 
         if (! File::isDirectory($srcPath)) {
             return $issues;
@@ -154,17 +148,17 @@ class BugHunterService
         $files = File::allFiles($srcPath);
 
         $dangerousPatterns = [
-            '/\beval\s*\(/' => 'Dangerous eval() function',
-            '/\bexec\s*\(/' => 'exec() function - ensure input is sanitized',
+            '/\beval\s*\(/'       => 'Dangerous eval() function',
+            '/\bexec\s*\(/'       => 'exec() function - ensure input is sanitized',
             '/\bshell_exec\s*\(/' => 'shell_exec() function - ensure input is sanitized',
-            '/\bsystem\s*\(/' => 'system() function - ensure input is sanitized',
-            '/\bpassthru\s*\(/' => 'passthru() function - ensure input is sanitized',
+            '/\bsystem\s*\(/'     => 'system() function - ensure input is sanitized',
+            '/\bpassthru\s*\(/'   => 'passthru() function - ensure input is sanitized',
         ];
 
         foreach ($files as $file) {
             if ($file->getExtension() === 'php') {
                 $content = File::get($file->getPathname());
-                $relativePath = str_replace($packagePath.'/', '', $file->getPathname());
+                $relativePath = str_replace($packagePath . '/', '', $file->getPathname());
 
                 foreach ($dangerousPatterns as $pattern => $description) {
                     if (preg_match($pattern, $content)) {
@@ -180,23 +174,36 @@ class BugHunterService
     /**
      * Generate bug report
      *
-     * @param  array  $issues  Scan results
-     * @param  string  $format  Report format (text, json, html)
+     * @param array $issues Scan results
+     * @param string $format Report format (text, json, html)
+     *
      * @return string Formatted report
      */
     public function generateReport(array $issues, string $format = 'text'): string
     {
         return match ($format) {
-            'json' => json_encode($issues, JSON_PRETTY_PRINT),
-            'html' => $this->generateHtmlReport($issues),
+            'json'  => json_encode($issues, JSON_PRETTY_PRINT),
+            'html'  => $this->generateHtmlReport($issues),
             default => $this->generateTextReport($issues),
         };
     }
 
     /**
+     * Detect code quality issues
+     *
+     * @param string $packagePath Package path
+     *
+     * @return array<string>
+     */
+    protected function detectCodeQualityIssues(string $packagePath): array
+    {
+        return $this->codeQualityAnalyzer->analyzeComplexity($packagePath);
+    }
+
+    /**
      * Generate text report
      *
-     * @param  array  $issues  Issues array
+     * @param array $issues Issues array
      */
     protected function generateTextReport(array $issues): string
     {
@@ -207,7 +214,7 @@ class BugHunterService
         $report .= "Scanned At: {$issues['scanned_at']}\n\n";
 
         foreach ($issues['results'] as $category => $items) {
-            $report .= strtoupper(str_replace('_', ' ', $category)).":\n";
+            $report .= strtoupper(str_replace('_', ' ', $category)) . ":\n";
             if (empty($items)) {
                 $report .= "  ✓ No issues found\n\n";
             } else {
@@ -224,7 +231,7 @@ class BugHunterService
     /**
      * Generate HTML report
      *
-     * @param  array  $issues  Issues array
+     * @param array $issues Issues array
      */
     protected function generateHtmlReport(array $issues): string
     {
@@ -234,7 +241,7 @@ class BugHunterService
         $html .= "<p>Total Issues: {$issues['total_issues']}</p>";
 
         foreach ($issues['results'] as $category => $items) {
-            $html .= '<h2>'.ucwords(str_replace('_', ' ', $category)).'</h2>';
+            $html .= '<h2>' . ucwords(str_replace('_', ' ', $category)) . '</h2>';
             if (empty($items)) {
                 $html .= "<p style='color:green'>✓ No issues found</p>";
             } else {

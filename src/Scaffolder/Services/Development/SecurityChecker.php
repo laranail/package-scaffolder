@@ -18,7 +18,8 @@ class SecurityChecker
     /**
      * Check package for security issues
      *
-     * @param  string  $packagePath  Path to package root
+     * @param string $packagePath Path to package root
+     *
      * @return array<string, mixed> Security scan results
      */
     public function check(string $packagePath): array
@@ -26,11 +27,11 @@ class SecurityChecker
         $this->vulnerabilities = [];
 
         // Check composer.lock exists
-        $lockPath = $packagePath.'/composer.lock';
+        $lockPath = $packagePath . '/composer.lock';
         if (! File::exists($lockPath)) {
             return [
-                'status' => 'warning',
-                'message' => 'No composer.lock found. Run composer install first.',
+                'status'          => 'warning',
+                'message'         => 'No composer.lock found. Run composer install first.',
                 'vulnerabilities' => [],
             ];
         }
@@ -42,22 +43,23 @@ class SecurityChecker
         $issues = $this->checkCommonIssues($packagePath);
 
         return [
-            'status' => empty($this->vulnerabilities) && empty($issues) ? 'secure' : 'vulnerable',
+            'status'          => empty($this->vulnerabilities) && empty($issues) ? 'secure' : 'vulnerable',
             'vulnerabilities' => $this->vulnerabilities,
-            'issues' => $issues,
-            'checked_at' => now()->toDateTimeString(),
+            'issues'          => $issues,
+            'checked_at'      => now()->toDateTimeString(),
         ];
     }
 
     /**
      * Scan dependencies for vulnerabilities
      *
-     * @param  string  $packagePath  Package path
+     * @param string $packagePath Package path
+     *
      * @return array<string, mixed>
      */
     public function scanDependencies(string $packagePath): array
     {
-        $composerPath = $packagePath.'/composer.json';
+        $composerPath = $packagePath . '/composer.json';
 
         if (! File::exists($composerPath)) {
             return [];
@@ -66,7 +68,7 @@ class SecurityChecker
         $composer = json_decode(File::get($composerPath), true);
         $dependencies = array_merge(
             $composer['require'] ?? [],
-            $composer['require-dev'] ?? []
+            $composer['require-dev'] ?? [],
         );
 
         $vulnerable = [];
@@ -75,8 +77,8 @@ class SecurityChecker
             // Check against known vulnerable packages
             if ($this->isKnownVulnerable($package, $version)) {
                 $vulnerable[$package] = [
-                    'version' => $version,
-                    'severity' => 'high',
+                    'version'     => $version,
+                    'severity'    => 'high',
                     'description' => 'Known vulnerability detected',
                 ];
             }
@@ -100,7 +102,8 @@ class SecurityChecker
     /**
      * Check for common security issues in code
      *
-     * @param  string  $packagePath  Package path
+     * @param string $packagePath Package path
+     *
      * @return array<string>
      */
     protected function checkCommonIssues(string $packagePath): array
@@ -128,12 +131,12 @@ class SecurityChecker
     /**
      * Check if pattern exists in PHP files
      *
-     * @param  string  $path  Directory path
-     * @param  string  $pattern  Regex pattern
+     * @param string $path Directory path
+     * @param string $pattern Regex pattern
      */
     protected function hasPatternInFiles(string $path, string $pattern): bool
     {
-        $srcPath = $path.'/src';
+        $srcPath = $path . '/src';
 
         if (! File::isDirectory($srcPath)) {
             return false;
@@ -156,8 +159,8 @@ class SecurityChecker
     /**
      * Check if package/version is known to be vulnerable
      *
-     * @param  string  $package  Package name
-     * @param  string  $version  Version constraint
+     * @param string $package Package name
+     * @param string $version Version constraint
      */
     protected function isKnownVulnerable(string $package, string $version): bool
     {

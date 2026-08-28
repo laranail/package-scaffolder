@@ -1,4 +1,3 @@
-# Keep this directory
-*
-!.gitkeep
-
+# Marker file — git doesn't track empty directories, so dropping this
+# `.gitkeep` makes a directory committable. Convention; the file's
+# *existence* is what matters, not its content.

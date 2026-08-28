@@ -16,13 +16,14 @@ class CodeQualityAnalyzer
     /**
      * Analyze code complexity
      *
-     * @param  string  $path  Package path
+     * @param string $path Package path
+     *
      * @return array<string> List of issues found
      */
     public function analyzeComplexity(string $path): array
     {
         $issues = [];
-        $srcPath = $path.'/src';
+        $srcPath = $path . '/src';
 
         if (! File::isDirectory($srcPath)) {
             return [];
@@ -41,58 +42,16 @@ class CodeQualityAnalyzer
     }
 
     /**
-     * Analyze single file for complexity issues
-     *
-     * @param  string  $filePath  File path
-     * @return array<string>
-     */
-    protected function analyzeFile(string $filePath): array
-    {
-        $issues = [];
-        $content = File::get($filePath);
-        $lines = explode("\n", $content);
-        $relativePath = basename($filePath);
-
-        // Check file length
-        if (count($lines) > 500) {
-            $issues[] = "File {$relativePath} is too long (".count($lines).' lines). Consider splitting into smaller files.';
-        }
-
-        // Check for very long lines
-        foreach ($lines as $lineNum => $line) {
-            if (strlen($line) > 120) {
-                $issues[] = "Line too long in {$relativePath}:{$lineNum} (".strlen($line).' characters)';
-            }
-        }
-
-        // Check for deeply nested code (simplified)
-        $maxNesting = 0;
-        $currentNesting = 0;
-        foreach ($lines as $line) {
-            $currentNesting += substr_count($line, '{');
-            $currentNesting -= substr_count($line, '}');
-            if ($currentNesting > $maxNesting) {
-                $maxNesting = $currentNesting;
-            }
-        }
-
-        if ($maxNesting > 5) {
-            $issues[] = "Deep nesting detected in {$relativePath} (level {$maxNesting}). Consider refactoring.";
-        }
-
-        return $issues;
-    }
-
-    /**
      * Detect code smells
      *
-     * @param  string  $path  Package path
+     * @param string $path Package path
+     *
      * @return array<string>
      */
     public function detectCodeSmells(string $path): array
     {
         $smells = [];
-        $srcPath = $path.'/src';
+        $srcPath = $path . '/src';
 
         if (! File::isDirectory($srcPath)) {
             return [];
@@ -124,7 +83,8 @@ class CodeQualityAnalyzer
     /**
      * Detect code duplication (simplified)
      *
-     * @param  string  $path  Package path
+     * @param string $path Package path
+     *
      * @return array<string>
      */
     public function detectDuplication(string $path): array
@@ -137,12 +97,13 @@ class CodeQualityAnalyzer
     /**
      * Calculate code metrics
      *
-     * @param  string  $path  Package path
+     * @param string $path Package path
+     *
      * @return array<string, mixed>
      */
     public function calculateMetrics(string $path): array
     {
-        $srcPath = $path.'/src';
+        $srcPath = $path . '/src';
 
         if (! File::isDirectory($srcPath)) {
             return [];
@@ -165,10 +126,54 @@ class CodeQualityAnalyzer
         }
 
         return [
-            'total_lines' => $totalLines,
-            'total_classes' => $totalClasses,
-            'total_methods' => $totalMethods,
+            'total_lines'           => $totalLines,
+            'total_classes'         => $totalClasses,
+            'total_methods'         => $totalMethods,
             'avg_methods_per_class' => $totalClasses > 0 ? round($totalMethods / $totalClasses, 2) : 0,
         ];
+    }
+
+    /**
+     * Analyze single file for complexity issues
+     *
+     * @param string $filePath File path
+     *
+     * @return array<string>
+     */
+    protected function analyzeFile(string $filePath): array
+    {
+        $issues = [];
+        $content = File::get($filePath);
+        $lines = explode("\n", $content);
+        $relativePath = basename($filePath);
+
+        // Check file length
+        if (count($lines) > 500) {
+            $issues[] = "File {$relativePath} is too long (" . count($lines) . ' lines). Consider splitting into smaller files.';
+        }
+
+        // Check for very long lines
+        foreach ($lines as $lineNum => $line) {
+            if (strlen($line) > 120) {
+                $issues[] = "Line too long in {$relativePath}:{$lineNum} (" . strlen($line) . ' characters)';
+            }
+        }
+
+        // Check for deeply nested code (simplified)
+        $maxNesting = 0;
+        $currentNesting = 0;
+        foreach ($lines as $line) {
+            $currentNesting += substr_count($line, '{');
+            $currentNesting -= substr_count($line, '}');
+            if ($currentNesting > $maxNesting) {
+                $maxNesting = $currentNesting;
+            }
+        }
+
+        if ($maxNesting > 5) {
+            $issues[] = "Deep nesting detected in {$relativePath} (level {$maxNesting}). Consider refactoring.";
+        }
+
+        return $issues;
     }
 }

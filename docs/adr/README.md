@@ -16,7 +16,9 @@ cross-references the suite-wide ADRs that live in `package-tools`.
 
 ## Package-specific ADRs (this repo)
 
-_None yet. Number from `0100` upward._
+| ID | Title |
+|---|---|
+| 0100 | [Close out the lapackr → package-tools / package-scaffolder migration](0100-lapackr-migration-closeout.md) |
 
 ## Lifecycle
 

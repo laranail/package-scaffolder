@@ -77,11 +77,11 @@ class ListPackagesCommand extends Command
             }
 
             $packages[] = [
-                'vendor' => $vendor,
+                'vendor'  => $vendor,
                 'package' => $package,
-                'name' => "{$vendor}/{$package}",
-                'path' => $path,
-                'url' => $url,
+                'name'    => "{$vendor}/{$package}",
+                'path'    => $path,
+                'url'     => $url,
             ];
         }
 
@@ -105,7 +105,7 @@ class ListPackagesCommand extends Command
         }, $packages);
 
         $this->table(['Vendor', 'Package', 'Path'], $rows);
-        $this->info('Total: '.count($packages).' packages');
+        $this->info('Total: ' . count($packages) . ' packages');
     }
 
     /**
@@ -134,10 +134,10 @@ class ListPackagesCommand extends Command
 
         $this->table(
             ['Vendor', 'Package', 'Path', 'Branch', 'Behind', 'Ahead', 'Status'],
-            $rows
+            $rows,
         );
 
-        $this->info('Total: '.count($packages).' packages');
+        $this->info('Total: ' . count($packages) . ' packages');
     }
 
     /**
@@ -145,11 +145,11 @@ class ListPackagesCommand extends Command
      */
     protected function getGitInfo(string $path): array
     {
-        if (! is_dir($path.'/.git')) {
+        if (! is_dir($path . '/.git')) {
             return [
                 'branch' => '-',
                 'behind' => '-',
-                'ahead' => '-',
+                'ahead'  => '-',
                 'status' => '-',
             ];
         }
@@ -157,7 +157,7 @@ class ListPackagesCommand extends Command
         return [
             'branch' => $this->getCurrentBranch($path),
             'behind' => $this->getCommitsBehind($path),
-            'ahead' => $this->getCommitsAhead($path),
+            'ahead'  => $this->getCommitsAhead($path),
             'status' => $this->getWorkingTreeStatus($path),
         ];
     }

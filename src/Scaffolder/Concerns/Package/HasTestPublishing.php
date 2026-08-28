@@ -18,14 +18,14 @@ trait HasTestPublishing
     /**
      * Publish all package tests
      *
-     * @param  string  $targetDir  Target test directory
+     * @param string $targetDir Target test directory
      */
     public function publishTests(string $targetDir = 'tests/packages'): static
     {
         $publisher = $this->getTestPublisherService();
 
         $packagePath = $this->packageBasePath();
-        $targetPath = base_path($targetDir.'/'.$this->shortName());
+        $targetPath = base_path($targetDir . '/' . $this->shortName());
 
         $publisher->publish($packagePath, $targetPath);
 
@@ -35,7 +35,7 @@ trait HasTestPublishing
     /**
      * Publish specific test suite
      *
-     * @param  string  $suite  Suite name (Unit, Feature, Integration)
+     * @param string $suite Suite name (Unit, Feature, Integration)
      */
     public function publishTestSuite(string $suite): static
     {
@@ -77,8 +77,8 @@ trait HasTestPublishing
     public function makeTestsPublishable(): static
     {
         $this->publishes([
-            $this->packageBasePath('tests') => base_path('tests/packages/'.$this->shortName()),
-        ], $this->shortName().'-tests');
+            $this->packageBasePath('tests') => base_path('tests/packages/' . $this->shortName()),
+        ], $this->shortName() . '-tests');
 
         return $this;
     }
@@ -98,7 +98,7 @@ trait HasTestPublishing
     /**
      * Get package base path
      *
-     * @param  string  $path  Optional path to append
+     * @param string $path Optional path to append
      */
     abstract protected function packageBasePath(string $path = ''): string;
 

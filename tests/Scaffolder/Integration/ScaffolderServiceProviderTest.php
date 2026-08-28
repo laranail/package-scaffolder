@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace Simtabi\Laranail\PackageScaffolder\Tests\Integration;
 
 use Illuminate\Contracts\Console\Kernel;
-use Simtabi\Laranail\PackageScaffolder\Providers\ScaffolderServiceProvider;
 use Simtabi\Laranail\PackageScaffolder\Tests\TestCase;
+use Simtabi\Laranail\PackageScaffolder\Providers\ScaffolderServiceProvider;
 
 final class ScaffolderServiceProviderTest extends TestCase
 {

@@ -21,7 +21,7 @@ class PackageSecurityCheckCommand extends Command
     protected $description = 'Scan package for security vulnerabilities';
 
     public function __construct(
-        protected SecurityChecker $securityChecker
+        protected SecurityChecker $securityChecker,
     ) {
         parent::__construct();
     }
@@ -95,10 +95,10 @@ class PackageSecurityCheckCommand extends Command
     protected function getStatusColor(string $status): string
     {
         return match ($status) {
-            'secure' => 'green',
+            'secure'     => 'green',
             'vulnerable' => 'red',
-            'warning' => 'yellow',
-            default => 'white',
+            'warning'    => 'yellow',
+            default      => 'white',
         };
     }
 }

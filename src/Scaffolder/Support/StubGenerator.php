@@ -4,9 +4,10 @@ declare(strict_types=1);
 
 namespace Simtabi\Laranail\PackageScaffolder\Support;
 
+use Exception;
 use Illuminate\Support\Facades\File;
-use Simtabi\Laranail\PackageTools\Exceptions\InvalidPath;
 use Simtabi\Laranail\PackageTools\Support\PathResolver;
+use Simtabi\Laranail\PackageTools\Exceptions\InvalidPath;
 
 /**
  * StubGenerator - Generates files from stub templates
@@ -26,7 +27,7 @@ class StubGenerator
     public function __construct(
         string $stubsPath,
         string $destinationPath,
-        PlaceholderResolver $resolver
+        PlaceholderResolver $resolver,
     ) {
         $this->stubsPath = $stubsPath;
         $this->destinationPath = $destinationPath;
@@ -34,11 +35,23 @@ class StubGenerator
     }
 
     /**
+     * Static factory method
+     */
+    public static function make(
+        string $stubsPath,
+        string $destinationPath,
+        PlaceholderResolver $resolver,
+    ): static {
+        return new static($stubsPath, $destinationPath, $resolver);
+    }
+
+    /**
      * Generate a single file from stub
      *
-     * @param  string  $stubPath  Relative path to stub file (from stubs directory)
-     * @param  string  $destinationPath  Relative path for generated file (from destination)
-     * @param  bool  $overwrite  Whether to overwrite existing files
+     * @param string $stubPath Relative path to stub file (from stubs directory)
+     * @param string $destinationPath Relative path for generated file (from destination)
+     * @param bool $overwrite Whether to overwrite existing files
+     *
      * @return bool Success status
      *
      * @throws InvalidPath
@@ -46,7 +59,7 @@ class StubGenerator
     public function generateFile(
         string $stubPath,
         string $destinationPath,
-        bool $overwrite = false
+        bool $overwrite = false,
     ): bool {
         $fullStubPath = PathResolver::joinPaths($this->stubsPath, $stubPath);
         $fullDestinationPath = PathResolver::joinPaths($this->destinationPath, $destinationPath);
@@ -86,8 +99,9 @@ class StubGenerator
     /**
      * Generate multiple files from stub mapping
      *
-     * @param  array  $mapping  Stub path => Destination path mapping
-     * @param  bool  $overwrite  Whether to overwrite existing files
+     * @param array $mapping Stub path => Destination path mapping
+     * @param bool $overwrite Whether to overwrite existing files
+     *
      * @return array Generated file paths
      */
     public function generateFiles(array $mapping, bool $overwrite = false): array
@@ -109,7 +123,8 @@ class StubGenerator
     /**
      * Generate directory structure
      *
-     * @param  array  $directories  List of directory paths to create
+     * @param array $directories List of directory paths to create
+     *
      * @return array Created directory paths
      */
     public function generateDirectories(array $directories): array
@@ -156,28 +171,29 @@ class StubGenerator
     /**
      * Generate entire package structure from stubs
      *
-     * @param  array  $structure  Directory structure
-     * @param  array  $fileMapping  Stub to destination file mapping
-     * @param  bool  $overwrite  Whether to overwrite existing files
+     * @param array $structure Directory structure
+     * @param array $fileMapping Stub to destination file mapping
+     * @param bool $overwrite Whether to overwrite existing files
+     *
      * @return array Statistics about generation
      */
     public function generatePackage(
         array $structure,
         array $fileMapping,
-        bool $overwrite = false
+        bool $overwrite = false,
     ): array {
         $stats = [
             'directories_created' => 0,
-            'files_generated' => 0,
-            'files_skipped' => 0,
-            'errors' => [],
+            'files_generated'     => 0,
+            'files_skipped'       => 0,
+            'errors'              => [],
         ];
 
         // Create directory structure
         try {
             $created = $this->generateDirectories($structure);
             $stats['directories_created'] = count($created);
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             $stats['errors'][] = "Directory creation failed: {$e->getMessage()}";
         }
 
@@ -192,7 +208,7 @@ class StubGenerator
                 } else {
                     $stats['files_skipped']++;
                 }
-            } catch (\Exception $e) {
+            } catch (Exception $e) {
                 $stats['errors'][] = "Failed to generate {$destinationPath}: {$e->getMessage()}";
                 $stats['files_skipped']++;
             }
@@ -241,16 +257,5 @@ class StubGenerator
     public function getFullDestinationPath(string $destinationPath): string
     {
         return PathResolver::joinPaths($this->destinationPath, $destinationPath);
-    }
-
-    /**
-     * Static factory method
-     */
-    public static function make(
-        string $stubsPath,
-        string $destinationPath,
-        PlaceholderResolver $resolver
-    ): static {
-        return new static($stubsPath, $destinationPath, $resolver);
     }
 }

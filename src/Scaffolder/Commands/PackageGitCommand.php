@@ -15,17 +15,18 @@ use Simtabi\Laranail\PackageScaffolder\Services\Development\GitService;
 class PackageGitCommand extends Command
 {
     protected $signature = 'packager:git
-                            {action : Git action (status, commit, push, tag)}
+                            {action : Git action (status, commit, push, tag, init, bootstrap)}
                             {path? : Path to package (defaults to current directory)}
                             {--message= : Commit message}
                             {--version= : Tag version}
                             {--remote=origin : Remote name}
-                            {--branch=main : Branch name}';
+                            {--branch=main : Branch name}
+                            {--url= : Remote URL (required for bootstrap)}';
 
     protected $description = 'Execute Git operations for packages';
 
     public function __construct(
-        protected GitService $gitService
+        protected GitService $gitService,
     ) {
         parent::__construct();
     }
@@ -36,12 +37,57 @@ class PackageGitCommand extends Command
         $path = $this->argument('path') ?: getcwd();
 
         return match ($action) {
-            'status' => $this->showStatus($path),
-            'commit' => $this->commit($path),
-            'push' => $this->push($path),
-            'tag' => $this->createTag($path),
-            default => $this->invalidAction($action),
+            'status'    => $this->showStatus($path),
+            'commit'    => $this->commit($path),
+            'push'      => $this->push($path),
+            'tag'       => $this->createTag($path),
+            'init'      => $this->initRepo($path),
+            'bootstrap' => $this->bootstrap($path),
+            default     => $this->invalidAction($action),
         };
+    }
+
+    protected function initRepo(string $path): int
+    {
+        $branch = (string) $this->option('branch');
+        $message = (string) ($this->option('message') ?: 'Initial commit');
+
+        $this->info("Initialising git repository at {$path} (branch={$branch})...");
+
+        if (! $this->gitService->init($path, $message, $branch)) {
+            $this->error('git init failed (no changes to commit? path missing? git binary absent?).');
+
+            return self::FAILURE;
+        }
+
+        $this->info('✓ Repository initialised with first commit.');
+
+        return self::SUCCESS;
+    }
+
+    protected function bootstrap(string $path): int
+    {
+        $url = (string) $this->option('url');
+        $remote = (string) $this->option('remote');
+        $branch = (string) $this->option('branch');
+
+        if ($url === '') {
+            $this->error('--url=<git-remote> is required for bootstrap.');
+
+            return self::FAILURE;
+        }
+
+        $this->info("Bootstrapping {$path} → {$remote} ({$url}, branch={$branch})...");
+
+        if (! $this->gitService->bootstrap($path, $url, $remote, $branch)) {
+            $this->error('Bootstrap failed. Check that the URL is valid, the directory exists, and your remote is reachable.');
+
+            return self::FAILURE;
+        }
+
+        $this->info('✓ Package pushed to remote.');
+
+        return self::SUCCESS;
     }
 
     protected function showStatus(string $path): int
@@ -55,7 +101,7 @@ class PackageGitCommand extends Command
         $this->line("Branch: <fg=cyan>{$status['branch']}</>");
         $this->line("Ahead: {$status['ahead']} commits");
         $this->line("Behind: {$status['behind']} commits");
-        $this->line('Working Directory: '.($status['dirty'] ? '<fg=red>Dirty</>' : '<fg=green>Clean</>'));
+        $this->line('Working Directory: ' . ($status['dirty'] ? '<fg=red>Dirty</>' : '<fg=green>Clean</>'));
 
         return self::SUCCESS;
     }
@@ -117,7 +163,7 @@ class PackageGitCommand extends Command
     protected function invalidAction(string $action): int
     {
         $this->error("Invalid action: {$action}");
-        $this->line('Available actions: status, commit, push, tag');
+        $this->line('Available actions: status, commit, push, tag, init, bootstrap');
 
         return self::FAILURE;
     }

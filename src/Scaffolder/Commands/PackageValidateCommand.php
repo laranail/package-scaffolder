@@ -22,7 +22,7 @@ class PackageValidateCommand extends Command
     protected $description = 'Validate package structure and configuration';
 
     public function __construct(
-        protected PackageValidator $packageValidator
+        protected PackageValidator $packageValidator,
     ) {
         parent::__construct();
     }
@@ -76,14 +76,14 @@ class PackageValidateCommand extends Command
 
     protected function extractPackageData(string $path): array
     {
-        $composerPath = $path.'/composer.json';
+        $composerPath = $path . '/composer.json';
         $composer = File::exists($composerPath)
             ? (array) json_decode((string) File::get($composerPath), true)
             : [];
 
         return [
-            'path' => $path,
-            'name' => $composer['name'] ?? null,
+            'path'      => $path,
+            'name'      => $composer['name'] ?? null,
             'namespace' => $this->extractNamespace($composer),
         ];
     }
@@ -104,7 +104,7 @@ class PackageValidateCommand extends Command
                 ['Package Name', $packageData['name'] ?? 'N/A'],
                 ['Namespace', $packageData['namespace'] ?? 'N/A'],
                 ['Path', $packageData['path']],
-            ]
+            ],
         );
     }
 

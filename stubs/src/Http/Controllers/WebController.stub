@@ -1,0 +1,59 @@
+<?php
+
+declare(strict_types=1);
+
+namespace $ROOT_CLASS_NAMESPACE$\Http\Controllers;
+
+use $ROOT_CLASS_NAMESPACE$\Http\Requests\Create$CLASS_NAME$Request;
+use $ROOT_CLASS_NAMESPACE$\Http\Requests\Update$CLASS_NAME$Request;
+use $ROOT_CLASS_NAMESPACE$\Models\$MODEL_NAME$;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\View\View;
+use Simtabi\Laranail\PackageTools\Http\Controllers\WebController;
+
+final class $CLASS_NAME$Controller extends WebController
+{
+    public function index(): View
+    {
+        $data = $MODEL_NAME$::query()->latest()->paginate(20);
+
+        return view('$VIEW_NAMESPACE$::index', compact('data'));
+    }
+
+    public function create(): View
+    {
+        return view('$VIEW_NAMESPACE$::create');
+    }
+
+    public function store(Create$CLASS_NAME$Request $request): RedirectResponse
+    {
+        $MODEL_NAME$::query()->create($request->validated());
+
+        return redirect()
+            ->route('$ROUTE_NAME$.index')
+            ->with('status', __('$NAME_TITLE_SINGULAR$ created.'));
+    }
+
+    public function edit($MODEL_NAME$ $item): View
+    {
+        return view('$VIEW_NAMESPACE$::edit', compact('item'));
+    }
+
+    public function update(Update$CLASS_NAME$Request $request, $MODEL_NAME$ $item): RedirectResponse
+    {
+        $item->update($request->validated());
+
+        return redirect()
+            ->route('$ROUTE_NAME$.index')
+            ->with('status', __('$NAME_TITLE_SINGULAR$ updated.'));
+    }
+
+    public function destroy($MODEL_NAME$ $item): RedirectResponse
+    {
+        $item->delete();
+
+        return redirect()
+            ->route('$ROUTE_NAME$.index')
+            ->with('status', __('$NAME_TITLE_SINGULAR$ deleted.'));
+    }
+}

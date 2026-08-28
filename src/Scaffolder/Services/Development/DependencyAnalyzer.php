@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Simtabi\Laranail\PackageScaffolder\Services\Development;
 
+use InvalidArgumentException;
 use Illuminate\Support\Facades\File;
 use Simtabi\Laranail\PackageTools\Contracts\AnalyzerInterface;
 
@@ -21,16 +22,17 @@ class DependencyAnalyzer implements AnalyzerInterface
     /**
      * Analyze package dependencies
      *
-     * @param  string  $packagePath  Path to package root
+     * @param string $packagePath Path to package root
+     *
      * @return array<string, mixed> Analysis results
      */
     public function analyze(string $packagePath): array
     {
-        $composerPath = $packagePath.'/composer.json';
+        $composerPath = $packagePath . '/composer.json';
 
         if (! File::exists($composerPath)) {
             return [
-                'status' => 'error',
+                'status'  => 'error',
                 'message' => 'composer.json not found',
             ];
         }
@@ -38,16 +40,16 @@ class DependencyAnalyzer implements AnalyzerInterface
         $composer = json_decode(File::get($composerPath), true);
 
         $this->dependencies = [
-            'require' => $composer['require'] ?? [],
+            'require'     => $composer['require'] ?? [],
             'require-dev' => $composer['require-dev'] ?? [],
         ];
 
         return [
-            'dependencies' => $this->dependencies,
-            'total_dependencies' => count($this->dependencies['require']),
-            'dev_dependencies' => count($this->dependencies['require-dev']),
+            'dependencies'          => $this->dependencies,
+            'total_dependencies'    => count($this->dependencies['require']),
+            'dev_dependencies'      => count($this->dependencies['require-dev']),
             'circular_dependencies' => $this->detectCircularDependencies(),
-            'outdated' => $this->checkOutdated(),
+            'outdated'              => $this->checkOutdated(),
         ];
     }
 
@@ -66,18 +68,6 @@ class DependencyAnalyzer implements AnalyzerInterface
     }
 
     /**
-     * Check for outdated dependencies
-     *
-     * @return array<string, mixed>
-     */
-    protected function checkOutdated(): array
-    {
-        // This would integrate with Composer to check for updates
-        // Placeholder implementation
-        return [];
-    }
-
-    /**
      * Get dependency tree
      *
      * @return array<string, mixed>
@@ -90,19 +80,31 @@ class DependencyAnalyzer implements AnalyzerInterface
     /**
      * `AnalyzerInterface::getReport` — render dependency findings.
      *
-     * @param  array<string, mixed>  $findings
+     * @param array<string, mixed> $findings
      */
     public function getReport(array $findings, string $format = 'json'): string
     {
         return match ($format) {
-            'json' => json_encode($findings, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) ?: '{}',
-            'text' => $this->renderText($findings),
-            default => throw new \InvalidArgumentException("Unsupported report format: {$format}"),
+            'json'  => json_encode($findings, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES) ?: '{}',
+            'text'  => $this->renderText($findings),
+            default => throw new InvalidArgumentException("Unsupported report format: {$format}"),
         };
     }
 
     /**
-     * @param  array<string, mixed>  $findings
+     * Check for outdated dependencies
+     *
+     * @return array<string, mixed>
+     */
+    protected function checkOutdated(): array
+    {
+        // This would integrate with Composer to check for updates
+        // Placeholder implementation
+        return [];
+    }
+
+    /**
+     * @param array<string, mixed> $findings
      */
     private function renderText(array $findings, string $prefix = ''): string
     {

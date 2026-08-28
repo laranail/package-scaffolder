@@ -16,13 +16,14 @@ class NamespaceAnalyzer
     /**
      * Analyze namespaces in package
      *
-     * @param  string  $path  Package path
+     * @param string $path Package path
+     *
      * @return array<string> List of issues found
      */
     public function analyzeNamespaces(string $path): array
     {
         $issues = [];
-        $srcPath = $path.'/src';
+        $srcPath = $path . '/src';
 
         if (! File::isDirectory($srcPath)) {
             return ['Source directory not found'];
@@ -48,48 +49,10 @@ class NamespaceAnalyzer
     }
 
     /**
-     * Analyze single file for namespace issues
-     *
-     * @param  string  $filePath  File path
-     * @param  array  $psr4Mapping  PSR-4 mapping
-     * @param  string  $srcPath  Source directory path
-     * @return array<string>
-     */
-    protected function analyzeFile(string $filePath, array $psr4Mapping, string $srcPath): array
-    {
-        $issues = [];
-        $content = File::get($filePath);
-
-        // Extract namespace from file
-        if (preg_match('/namespace\s+([^;]+);/', $content, $matches)) {
-            $declaredNamespace = trim($matches[1]);
-
-            // Calculate expected namespace based on file path
-            $relativePath = str_replace($srcPath, '', dirname($filePath));
-            $relativePath = trim($relativePath, '/\\');
-
-            foreach ($psr4Mapping as $namespacePrefix => $mappedPath) {
-                $expectedNamespace = $namespacePrefix;
-                if ($relativePath) {
-                    $expectedNamespace .= '\\'.str_replace(['/', '\\'], '\\', $relativePath);
-                }
-                $expectedNamespace = rtrim($expectedNamespace, '\\');
-
-                if ($declaredNamespace !== $expectedNamespace) {
-                    $issues[] = "Namespace mismatch in {$filePath}: declared '{$declaredNamespace}', expected '{$expectedNamespace}'";
-                }
-            }
-        } else {
-            $issues[] = "No namespace declaration found in {$filePath}";
-        }
-
-        return $issues;
-    }
-
-    /**
      * Detect namespace mismatches
      *
-     * @param  string  $path  Package path
+     * @param string $path Package path
+     *
      * @return array<string>
      */
     public function detectMismatches(string $path): array
@@ -100,7 +63,8 @@ class NamespaceAnalyzer
     /**
      * Validate PSR-4 compliance
      *
-     * @param  string  $path  Package path
+     * @param string $path Package path
+     *
      * @return array<string>
      */
     public function validatePsr4Compliance(string $path): array
@@ -111,7 +75,8 @@ class NamespaceAnalyzer
     /**
      * Suggest fixes for namespace issues
      *
-     * @param  array  $issues  List of issues
+     * @param array $issues List of issues
+     *
      * @return array<string>
      */
     public function suggestFixes(array $issues): array
@@ -130,14 +95,55 @@ class NamespaceAnalyzer
     }
 
     /**
+     * Analyze single file for namespace issues
+     *
+     * @param string $filePath File path
+     * @param array $psr4Mapping PSR-4 mapping
+     * @param string $srcPath Source directory path
+     *
+     * @return array<string>
+     */
+    protected function analyzeFile(string $filePath, array $psr4Mapping, string $srcPath): array
+    {
+        $issues = [];
+        $content = File::get($filePath);
+
+        // Extract namespace from file
+        if (preg_match('/namespace\s+([^;]+);/', $content, $matches)) {
+            $declaredNamespace = trim($matches[1]);
+
+            // Calculate expected namespace based on file path
+            $relativePath = str_replace($srcPath, '', dirname($filePath));
+            $relativePath = trim($relativePath, '/\\');
+
+            foreach ($psr4Mapping as $namespacePrefix => $mappedPath) {
+                $expectedNamespace = $namespacePrefix;
+                if ($relativePath) {
+                    $expectedNamespace .= '\\' . str_replace(['/', '\\'], '\\', $relativePath);
+                }
+                $expectedNamespace = rtrim($expectedNamespace, '\\');
+
+                if ($declaredNamespace !== $expectedNamespace) {
+                    $issues[] = "Namespace mismatch in {$filePath}: declared '{$declaredNamespace}', expected '{$expectedNamespace}'";
+                }
+            }
+        } else {
+            $issues[] = "No namespace declaration found in {$filePath}";
+        }
+
+        return $issues;
+    }
+
+    /**
      * Get PSR-4 mapping from composer.json
      *
-     * @param  string  $packagePath  Package path
+     * @param string $packagePath Package path
+     *
      * @return array<string, string>
      */
     protected function getPsr4Mapping(string $packagePath): array
     {
-        $composerPath = $packagePath.'/composer.json';
+        $composerPath = $packagePath . '/composer.json';
 
         if (! File::exists($composerPath)) {
             return [];

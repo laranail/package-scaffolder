@@ -1,7 +1,20 @@
-// Add demo route
-Route::get('/demo', [$PACKAGE_STUDLY$Controller::class, 'demo'])
-    ->name('demo');
+<?php
 
-// Add API demo route
-Route::get('/api-demo', [$PACKAGE_STUDLY$Controller::class, 'apiDemo'])
-    ->name('api-demo');
+declare(strict_types=1);
+
+use Illuminate\Support\Facades\Route;
+use $ROOT_CLASS_NAMESPACE$\Http\Controllers\$CLASS_NAME$Controller;
+
+// Demo routes wired by `--preset=demo`. Drop or rename when graduating
+// the package out of showcase mode.
+
+Route::middleware('web')
+    ->prefix('$PACKAGE_KEBAB$')
+    ->name('$PACKAGE_KEBAB$.')
+    ->group(function (): void {
+        Route::get('/demo', [$CLASS_NAME$Controller::class, 'demo'])
+            ->name('demo');
+
+        Route::get('/api-demo', [$CLASS_NAME$Controller::class, 'apiDemo'])
+            ->name('api-demo');
+    });

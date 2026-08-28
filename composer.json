@@ -1,6 +1,6 @@
 {
     "name": "laranail/package-scaffolder",
-    "description": "Artisan command suite + 139 stubs for scaffolding new Laravel packages — generated packages extend laranail/package-tools.",
+    "description": "Artisan command suite + 139 stubs for scaffolding new Laravel packages \u2014 generated packages extend laranail/package-tools.",
     "keywords": [
         "laravel",
         "package-scaffolder",
@@ -20,7 +20,7 @@
     ],
     "require": {
         "php": "^8.3 || ^8.4",
-        "laranail/package-tools": "^1.0",
+        "laranail/package-tools": "^0.1",
         "illuminate/contracts": "^13.0",
         "symfony/process": "^7.0"
     },
@@ -54,7 +54,7 @@
             ]
         },
         "branch-alias": {
-            "dev-main": "1.0.x-dev"
+            "dev-main": "0.1.x-dev"
         }
     },
     "autoload-dev": {
@@ -67,13 +67,18 @@
         "test": "vendor/bin/pest --colors=always",
         "test-coverage": "@test --coverage",
         "test-dirty": "@test --dirty --compact",
-        "lint": ["@pint", "@phpstan", "@rector"],
-        "pint": "vendor/bin/pint --test",
-        "pint-fix": "vendor/bin/pint",
+        "lint": [
+            "@pint",
+            "@phpstan",
+            "@rector"
+        ],
+        "pint": "vendor/bin/pint --test --config vendor/laranail/package-tools/pint.json",
+        "pint-fix": "vendor/bin/pint --parallel --config vendor/laranail/package-tools/pint.json",
         "phpstan": "vendor/bin/phpstan analyse --no-progress",
         "rector": "vendor/bin/rector process --dry-run",
         "rector-fix": "vendor/bin/rector process",
-        "audit": "@composer audit"
+        "audit": "@composer audit",
+        "format": "@pint-fix"
     },
     "config": {
         "sort-packages": true,

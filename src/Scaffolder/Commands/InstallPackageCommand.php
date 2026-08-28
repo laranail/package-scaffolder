@@ -4,10 +4,11 @@ declare(strict_types=1);
 
 namespace Simtabi\Laranail\PackageScaffolder\Commands;
 
-use Illuminate\Console\Command;
 use Illuminate\Support\Str;
-use Simtabi\Laranail\PackageTools\Concerns\Package\ManagesComposer;
+use Illuminate\Console\Command;
 use Simtabi\Laranail\PackageTools\Support\PathResolver;
+use Simtabi\Laranail\PackageScaffolder\Config\ScaffolderConfig;
+use Simtabi\Laranail\PackageTools\Concerns\Package\ManagesComposer;
 
 /**
  * InstallPackageCommand - Install a local package via composer
@@ -18,11 +19,20 @@ class InstallPackageCommand extends Command
 {
     use ManagesComposer;
 
+    // NOTE: --version is reserved by Symfony Console (prints the app
+    // version) — defining a sub-command option with that name throws
+    // "An option named 'version' already exists." Use --constraint here
+    // and keep --version available for Laravel's global --version flag.
+    //
+    // The `*` modifier on an option turns it into an array. Don't use it
+    // unless that's intentional — caused an "Array to string conversion"
+    // error when the default value collided with a string cast at handler
+    // time. Default supplied in handle() instead.
     protected $signature = 'packager:install
                             {vendor : The package vendor name}
                             {package : The package name}
                             {--path= : Custom package path}
-                            {--version=*@dev : Package version constraint}
+                            {--constraint= : Composer version constraint (defaults to *@dev)}
                             {--no-symlink : Disable symlink option}';
 
     protected $description = 'Install a local package via composer';
@@ -34,7 +44,7 @@ class InstallPackageCommand extends Command
     {
         $vendor = $this->argument('vendor');
         $package = $this->argument('package');
-        $version = $this->option('version');
+        $constraint = (string) ($this->option('constraint') ?: '*@dev');
         $useSymlink = ! $this->option('no-symlink');
 
         // Determine package path
@@ -63,7 +73,7 @@ class InstallPackageCommand extends Command
         $this->line('Requiring package via composer...');
         $this->withComposerErrors(true); // Show errors
 
-        if (! $this->composerRequire($vendor, $package, $version)) {
+        if (! $this->composerRequire($vendor, $package, $constraint)) {
             $this->error('Failed to require package');
             $this->warn('Rolling back repository addition...');
             $this->removeComposerRepository($vendor, $package);
@@ -90,7 +100,7 @@ class InstallPackageCommand extends Command
             return PathResolver::toAbsolutePath($customPath);
         }
 
-        $basePath = base_path(config('packager.packager.paths.packages'));
+        $basePath = base_path(ScaffolderConfig::packagesPath());
         $vendorKebab = Str::kebab($vendor);
         $packageKebab = Str::kebab($package);
 

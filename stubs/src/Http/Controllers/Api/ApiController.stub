@@ -1,0 +1,60 @@
+<?php
+
+declare(strict_types=1);
+
+namespace $ROOT_CLASS_NAMESPACE$\Http\Controllers\Api;
+
+use $ROOT_CLASS_NAMESPACE$\Http\Requests\Create$CLASS_NAME$Request;
+use $ROOT_CLASS_NAMESPACE$\Http\Requests\Get$CLASS_NAME$Request;
+use $ROOT_CLASS_NAMESPACE$\Http\Requests\Update$CLASS_NAME$Request;
+use $ROOT_CLASS_NAMESPACE$\Http\Resources\$CLASS_NAME$Resource;
+use $ROOT_CLASS_NAMESPACE$\Models\$MODEL_NAME$;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Http\Response;
+use Simtabi\Laranail\PackageTools\Http\Controllers\ApiController;
+
+final class $CLASS_NAME$ApiController extends ApiController
+{
+    public function index(Get$CLASS_NAME$Request $request): AnonymousResourceCollection
+    {
+        $perPage = (int) ($request->validated('per_page') ?? 20);
+
+        $data = $MODEL_NAME$::query()
+            ->latest()
+            ->paginate($perPage);
+
+        return $CLASS_NAME$Resource::collection($data);
+    }
+
+    public function show($MODEL_NAME$ $item): $CLASS_NAME$Resource
+    {
+        return new $CLASS_NAME$Resource($item);
+    }
+
+    public function store(Create$CLASS_NAME$Request $request): $CLASS_NAME$Resource
+    {
+        $item = $MODEL_NAME$::query()->create($request->validated());
+
+        return (new $CLASS_NAME$Resource($item))
+            ->response()
+            ->setStatusCode(Response::HTTP_CREATED)
+            ->getOriginalContent();
+    }
+
+    public function update(Update$CLASS_NAME$Request $request, $MODEL_NAME$ $item): $CLASS_NAME$Resource
+    {
+        $item->update($request->validated());
+
+        return new $CLASS_NAME$Resource($item->refresh());
+    }
+
+    public function destroy($MODEL_NAME$ $item): JsonResponse
+    {
+        $item->delete();
+
+        return $this
+            ->setStatusCode(Response::HTTP_NO_CONTENT)
+            ->respondWithSuccess(Response::HTTP_NO_CONTENT);
+    }
+}

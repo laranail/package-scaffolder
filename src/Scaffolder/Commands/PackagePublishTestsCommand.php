@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Simtabi\Laranail\PackageScaffolder\Commands;
 
+use Exception;
 use Illuminate\Console\Command;
 use Simtabi\Laranail\PackageScaffolder\Services\Development\TestPublisher;
 
@@ -22,7 +23,7 @@ class PackagePublishTestsCommand extends Command
     protected $description = 'Publish package tests to application test directory';
 
     public function __construct(
-        protected TestPublisher $testPublisher
+        protected TestPublisher $testPublisher,
     ) {
         parent::__construct();
     }
@@ -49,12 +50,12 @@ class PackagePublishTestsCommand extends Command
             $published = $this->testPublisher->getPublished();
             $this->table(
                 ['Source', 'Target'],
-                collect($published)->map(fn ($target, $source) => [$source, $target])->toArray()
+                collect($published)->map(fn ($target, $source) => [$source, $target])->toArray(),
             );
 
             return self::SUCCESS;
 
-        } catch (\Exception $e) {
+        } catch (Exception $e) {
             $this->error("Failed to publish tests: {$e->getMessage()}");
 
             return self::FAILURE;

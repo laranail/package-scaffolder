@@ -16,13 +16,14 @@ class MethodSignatureAnalyzer
     /**
      * Analyze method signatures in package
      *
-     * @param  string  $path  Package path
+     * @param string $path Package path
+     *
      * @return array<string> List of issues found
      */
     public function analyzeSignatures(string $path): array
     {
         $issues = [];
-        $srcPath = $path.'/src';
+        $srcPath = $path . '/src';
 
         if (! File::isDirectory($srcPath)) {
             return [];
@@ -41,9 +42,50 @@ class MethodSignatureAnalyzer
     }
 
     /**
+     * Detect methods with missing type hints
+     *
+     * @param string $path Package path
+     *
+     * @return array<string>
+     */
+    public function detectMissingTypes(string $path): array
+    {
+        return $this->analyzeSignatures($path);
+    }
+
+    /**
+     * Detect inconsistent return types
+     *
+     * @param string $path Package path
+     *
+     * @return array<string>
+     */
+    public function detectInconsistentReturns(string $path): array
+    {
+        // Simplified implementation
+        // Full implementation would parse actual return statements
+        return [];
+    }
+
+    /**
+     * Detect unused parameters
+     *
+     * @param string $path Package path
+     *
+     * @return array<string>
+     */
+    public function detectUnusedParameters(string $path): array
+    {
+        // Simplified implementation
+        // Full implementation would parse method bodies
+        return [];
+    }
+
+    /**
      * Analyze single file for method signature issues
      *
-     * @param  string  $filePath  File path
+     * @param string $filePath File path
+     *
      * @return array<string>
      */
     protected function analyzeFile(string $filePath): array
@@ -83,42 +125,5 @@ class MethodSignatureAnalyzer
         }
 
         return $issues;
-    }
-
-    /**
-     * Detect methods with missing type hints
-     *
-     * @param  string  $path  Package path
-     * @return array<string>
-     */
-    public function detectMissingTypes(string $path): array
-    {
-        return $this->analyzeSignatures($path);
-    }
-
-    /**
-     * Detect inconsistent return types
-     *
-     * @param  string  $path  Package path
-     * @return array<string>
-     */
-    public function detectInconsistentReturns(string $path): array
-    {
-        // Simplified implementation
-        // Full implementation would parse actual return statements
-        return [];
-    }
-
-    /**
-     * Detect unused parameters
-     *
-     * @param  string  $path  Package path
-     * @return array<string>
-     */
-    public function detectUnusedParameters(string $path): array
-    {
-        // Simplified implementation
-        // Full implementation would parse method bodies
-        return [];
     }
 }

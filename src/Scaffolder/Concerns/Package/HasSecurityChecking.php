@@ -99,7 +99,7 @@ trait HasSecurityChecking
     /**
      * Get package base path
      *
-     * @param  string  $path  Optional path to append
+     * @param string $path Optional path to append
      */
     abstract protected function packageBasePath(string $path = ''): string;
 }

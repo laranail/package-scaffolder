@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace Simtabi\Laranail\PackageScaffolder\Commands;
 
-use Illuminate\Console\Command;
 use Illuminate\Support\Str;
+use Illuminate\Console\Command;
 use Simtabi\Laranail\PackageTools\Concerns\Package\ManagesComposer;
 
 /**
@@ -101,7 +101,7 @@ class DisablePackageCommand extends Command
         $this->info("✓ Package '{$composerName}' disabled successfully!");
         $this->line('');
         $this->line('The package is now disabled and will not be loaded.');
-        $this->line('To re-enable: php artisan packager:enable '.$vendor.' '.$package);
+        $this->line('To re-enable: php artisan packager:enable ' . $vendor . ' ' . $package);
 
         return 0;
     }

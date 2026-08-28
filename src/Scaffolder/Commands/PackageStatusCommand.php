@@ -4,11 +4,11 @@ declare(strict_types=1);
 
 namespace Simtabi\Laranail\PackageScaffolder\Commands;
 
+use Illuminate\Support\Str;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\File;
-use Illuminate\Support\Str;
-use Simtabi\Laranail\PackageTools\Concerns\Package\ManagesComposer;
 use Symfony\Component\Process\Process;
+use Simtabi\Laranail\PackageTools\Concerns\Package\ManagesComposer;
 
 /**
  * PackageStatusCommand - Show package status and information
@@ -78,10 +78,10 @@ class PackageStatusCommand extends Command
         $status = $this->getPackageStatus($vendor, $package);
 
         $info = [
-            'name' => $composerName,
-            'vendor' => $vendorKebab,
+            'name'    => $composerName,
+            'vendor'  => $vendorKebab,
             'package' => $packageKebab,
-            'status' => $status,
+            'status'  => $status,
         ];
 
         if ($status === 'not_found') {
@@ -102,8 +102,8 @@ class PackageStatusCommand extends Command
                 foreach ($composer['repositories'] as $repo) {
                     if (isset($repo['type'], $repo['url']) && $repo['type'] === 'path') {
                         $repoPath = base_path($repo['url']);
-                        if (File::exists($repoPath.'/composer.json')) {
-                            $pkgComposer = json_decode(File::get($repoPath.'/composer.json'), true);
+                        if (File::exists($repoPath . '/composer.json')) {
+                            $pkgComposer = json_decode(File::get($repoPath . '/composer.json'), true);
                             if (isset($pkgComposer['name']) && $pkgComposer['name'] === $composerName) {
                                 $info['type'] = 'local';
                                 $info['path'] = $repo['url'];
@@ -126,8 +126,8 @@ class PackageStatusCommand extends Command
             $info['vendor_path'] = "vendor/{$composerName}";
 
             // Check for service provider
-            if (File::exists($vendorPath.'/composer.json')) {
-                $pkgComposer = json_decode(File::get($vendorPath.'/composer.json'), true);
+            if (File::exists($vendorPath . '/composer.json')) {
+                $pkgComposer = json_decode(File::get($vendorPath . '/composer.json'), true);
 
                 if (isset($pkgComposer['extra']['laravel']['providers'])) {
                     $info['providers'] = $pkgComposer['extra']['laravel']['providers'];
@@ -142,7 +142,7 @@ class PackageStatusCommand extends Command
         }
 
         // Get Git information if requested and package is local
-        if ($includeGit && isset($info['absolute_path']) && File::isDirectory($info['absolute_path'].'/.git')) {
+        if ($includeGit && isset($info['absolute_path']) && File::isDirectory($info['absolute_path'] . '/.git')) {
             $info['git'] = $this->getGitInfo($info['absolute_path']);
         }
 

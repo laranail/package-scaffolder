@@ -1,0 +1,28 @@
+<?php
+
+declare(strict_types=1);
+
+namespace $ROOT_CLASS_NAMESPACE$\Http\Requests;
+
+use Illuminate\Foundation\Http\FormRequest;
+
+final class Get$CLASS_NAME$Request extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return true;
+    }
+
+    /**
+     * Query-string validation for index/list endpoints.
+     *
+     * @return array<string, mixed>
+     */
+    public function rules(): array
+    {
+        return [
+            'per_page' => ['nullable', 'integer', 'min:1', 'max:200'],
+            'sort'     => ['nullable', 'string'],
+        ];
+    }
+}

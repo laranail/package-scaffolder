@@ -4,11 +4,12 @@ declare(strict_types=1);
 
 namespace Simtabi\Laranail\PackageScaffolder\Commands;
 
+use Illuminate\Support\Str;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\File;
-use Illuminate\Support\Str;
-use Simtabi\Laranail\PackageTools\Concerns\Package\ManagesComposer;
 use Simtabi\Laranail\PackageTools\Support\PathResolver;
+use Simtabi\Laranail\PackageScaffolder\Config\ScaffolderConfig;
+use Simtabi\Laranail\PackageTools\Concerns\Package\ManagesComposer;
 
 /**
  * RemovePackageCommand - Remove a local package completely
@@ -101,7 +102,7 @@ class RemovePackageCommand extends Command
      */
     protected function getPackagePath(string $vendor, string $package): string
     {
-        $basePath = base_path(config('packager.packager.paths.packages'));
+        $basePath = base_path(ScaffolderConfig::packagesPath());
         $vendorKebab = Str::kebab($vendor);
         $packageKebab = Str::kebab($package);
 

@@ -19,8 +19,8 @@ class TestPublisher
     /**
      * Publish all tests from package to application
      *
-     * @param  string  $packagePath  Package root path
-     * @param  string  $targetPath  Target test directory path
+     * @param string $packagePath Package root path
+     * @param string $targetPath Target test directory path
      */
     public function publish(string $packagePath, string $targetPath): void
     {
@@ -36,8 +36,8 @@ class TestPublisher
     /**
      * Publish specific test suite
      *
-     * @param  string  $suite  Suite name (Unit, Feature, Integration)
-     * @param  string  $packagePath  Package root path
+     * @param string $suite Suite name (Unit, Feature, Integration)
+     * @param string $packagePath Package root path
      */
     public function publishSuite(string $suite, string $packagePath): void
     {
@@ -54,8 +54,8 @@ class TestPublisher
     /**
      * Copy test files from source to target
      *
-     * @param  string  $source  Source directory
-     * @param  string  $target  Target directory
+     * @param string $source Source directory
+     * @param string $target Target directory
      */
     public function copyTests(string $source, string $target): void
     {
@@ -90,7 +90,7 @@ class TestPublisher
     /**
      * Update PHPUnit configuration to include package tests
      *
-     * @param  string  $suite  Suite name
+     * @param string $suite Suite name
      */
     public function updatePhpUnitConfig(string $suite): void
     {
