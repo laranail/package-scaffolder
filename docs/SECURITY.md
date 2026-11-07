@@ -123,6 +123,6 @@ We recognize security researchers who responsibly disclose vulnerabilities.
 
 ## Contact
 
-- **General**: hello@simtabi.com
+- **General**: opensource@simtabi.com
 - **Security**: security@simtabi.com
 - **Twitter**: @simtabi

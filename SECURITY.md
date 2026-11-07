@@ -6,7 +6,7 @@ versions, dependency-audit posture, supply-chain controls.
 ## Reporting a vulnerability
 
 Please **do not** open a public GitHub issue for security-sensitive
-findings. Instead, email **hello@simtabi.com** with:
+findings. Instead, email **security@simtabi.com** with:
 
 - A description of the vulnerability and its impact.
 - Steps to reproduce (proof-of-concept welcome).

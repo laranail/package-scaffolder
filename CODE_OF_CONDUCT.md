@@ -9,7 +9,7 @@ behavior may result in being asked to leave the project.
 
 ## Reporting
 
-To report a Code of Conduct violation, email **hello@simtabi.com**.
+To report a Code of Conduct violation, email **opensource@simtabi.com**.
 Reports are kept confidential within the maintainer team.
 
 ## Full text
