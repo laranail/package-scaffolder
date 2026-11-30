@@ -1,0 +1,55 @@
+<?php
+
+declare(strict_types=1);
+
+namespace $ROOT_CLASS_NAMESPACE$\Repositories\Eloquent;
+
+use $ROOT_CLASS_NAMESPACE$\Models\$MODEL_NAME$;
+use $ROOT_CLASS_NAMESPACE$\Repositories\Interfaces\$CLASS_NAME$Interface;
+use Illuminate\Database\Eloquent\Collection;
+
+final class $CLASS_NAME$Repository implements $CLASS_NAME$Interface
+{
+    public function all(): Collection
+    {
+        return $MODEL_NAME$::query()->latest()->get();
+    }
+
+    public function find(int|string $id): ?$MODEL_NAME$
+    {
+        return $MODEL_NAME$::query()->find($id);
+    }
+
+    /**
+     * @param  array<string, mixed>  $attributes
+     */
+    public function create(array $attributes): $MODEL_NAME$
+    {
+        return $MODEL_NAME$::query()->create($attributes);
+    }
+
+    /**
+     * @param  array<string, mixed>  $attributes
+     */
+    public function update(int|string $id, array $attributes): bool
+    {
+        $model = $this->find($id);
+
+        if (! $model instanceof $MODEL_NAME$) {
+            return false;
+        }
+
+        return $model->update($attributes);
+    }
+
+    public function delete(int|string $id): bool
+    {
+        $model = $this->find($id);
+
+        if (! $model instanceof $MODEL_NAME$) {
+            return false;
+        }
+
+        return (bool) $model->delete();
+    }
+}

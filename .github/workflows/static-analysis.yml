@@ -1,0 +1,13 @@
+name: Static analysis
+
+on:
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  static:
+    uses: laranail/.github/.github/workflows/static-analysis.yml@main

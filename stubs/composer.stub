@@ -1,0 +1,62 @@
+{
+    "name": "$COMPOSER_NAME$",
+    "description": "$DESCRIPTION$",
+    "type": "library",
+    "license": "$LICENSE$",
+    "keywords": [
+        "laravel",
+        "$VENDOR_KEBAB$",
+        "$PACKAGE_KEBAB$"
+    ],
+    "homepage": "https://github.com/$VENDOR_KEBAB$/$PACKAGE_KEBAB$",
+    "authors": [
+        {
+            "name": "$AUTHOR_NAME$",
+            "email": "$AUTHOR_EMAIL$",
+            "homepage": "$AUTHOR_HOMEPAGE$",
+            "role": "$AUTHOR_ROLE$"
+        }
+    ],
+    "require": {
+        "php": "^8.3 || ^8.4",
+        "illuminate/support": "^13.0",
+        "laranail/package-tools": "^1.0@dev"
+    },
+    "require-dev": {
+        "orchestra/testbench": "^11.0",
+        "pestphp/pest": "^3.0",
+        "phpunit/phpunit": "^11.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "$PSR4_NAMESPACE$": "src/"
+        },
+        "files": [
+            "helpers/helpers.php"
+        ]
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "$PSR4_NAMESPACE$Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "test": "vendor/bin/pest --colors=always",
+        "test-coverage": "vendor/bin/pest --coverage"
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "$ROOT_COMPOSER_NAMESPACE$Providers\\$PACKAGE_STUDLY$ServiceProvider"
+            ]
+        }
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "config": {
+        "sort-packages": true,
+        "allow-plugins": {
+            "pestphp/pest-plugin": true
+        }
+    }
+}

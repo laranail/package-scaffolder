@@ -1,0 +1,32 @@
+<?php
+
+declare(strict_types=1);
+
+namespace $ROOT_CLASS_NAMESPACE$\Providers;
+
+use Illuminate\Foundation\Support\Providers\RouteServiceProvider as BaseRouteServiceProvider;
+use Illuminate\Support\Facades\Route;
+
+final class RouteServiceProvider extends BaseRouteServiceProvider
+{
+    protected string $controllersNamespace = '$ROOT_CLASS_NAMESPACE$\\Http\\Controllers';
+
+    public function boot(): void
+    {
+        $this->routes(function (): void {
+            Route::middleware('web')
+                ->namespace($this->controllersNamespace)
+                ->prefix('$ROUTE_PREFIX$')
+                ->as('$ROUTE_NAME$.')
+                ->group(__DIR__.'/../../routes/web.php');
+
+            Route::middleware('api')
+                ->namespace($this->controllersNamespace.'\\Api')
+                ->prefix('api/$ROUTE_PREFIX$')
+                ->as('api.$ROUTE_NAME$.')
+                ->group(__DIR__.'/../../routes/api.php');
+        });
+
+        parent::boot();
+    }
+}
