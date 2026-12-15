@@ -33,7 +33,7 @@
     },
     "require": {
         "php": "^8.4.1 || ^8.5",
-        "laravel/framework": "^13.0",
+        "laravel/framework": "^13.46",
         "ext-dom": "*",
         "ext-json": "*",
         "ext-simplexml": "*",
@@ -46,7 +46,7 @@
         "mockery/mockery": "^1.6",
         "orchestra/testbench": "^11.0",
         "friendsofphp/php-cs-fixer": "^v3.52",
-        "laravel/framework": "^13.0",
+        "laravel/framework": "^13.46",
         "laravel/pint": "^1.16",
         "spatie/phpunit-snapshot-assertions": "^5.0",
         "phpstan/phpstan": "^2.0",
