@@ -6,7 +6,7 @@ that version's `CHANGELOG.md` section as the release body and publishes the GitH
 ## Steps
 
 1. Update `CHANGELOG.md`: move unreleased entries under a new `## [X.Y.Z] - YYYY-MM-DD` heading.
-2. Commit on the default branch (`git config user.email imanimanyara@users.noreply.github.com`).
+2. Commit on the default branch (`git config user.email 19682005+imanimanyara@users.noreply.github.com`).
 3. Tag + push:
    ```bash
    git tag vX.Y.Z
